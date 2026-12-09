@@ -22,7 +22,14 @@ ENTRY = (
 
 
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 240, f"entry length out of range: {len(ENTRY)}"
+    # Explicit check, not assert: `python -O` strips asserts, which
+    # would silently bypass the 240-character gate. Also reject
+    # surrounding whitespace/newlines so the written line is exactly
+    # the entry that was length-checked.
+    if not 1 <= len(ENTRY) <= 240:
+        raise ValueError(f"entry length out of range: {len(ENTRY)}")
+    if ENTRY != ENTRY.strip() or "\n" in ENTRY:
+        raise ValueError("entry must be a single line without surrounding whitespace")
     output_dir = Path("/output")
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
